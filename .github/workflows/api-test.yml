@@ -26,10 +26,10 @@ jobs:
 
     steps:
       - name: 1. 拉取代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 2. 安装 Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.10'
           cache: 'pip'
@@ -61,7 +61,7 @@ jobs:
 
       - name: 7. 上传原始结果（备份）
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results
           path: api_automation/allure-results
@@ -70,7 +70,7 @@ jobs:
       # 🆕 8. 上传 Pages 产物
       - name: 8. 上传 Pages 产物
         if: always()
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: allure-report
 
@@ -85,4 +85,4 @@ jobs:
     steps:
       - name: 部署到 GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
