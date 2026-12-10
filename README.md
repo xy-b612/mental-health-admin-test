@@ -58,12 +58,16 @@ pip install requests pytest allure-pytest
 
 ### 配置测试账号
 
-修改 `api_automation/config.py`（需先手动注册一个前台测试账号）：
+本地在 `api_automation/config_local.py`（已 gitignore）配置两个账号：
 
 ```python
-TEST_USERNAME = "你的测试账号"
-TEST_PASSWORD = "你的测试密码"
+ADMIN_USERNAME = "管理员账号"
+ADMIN_PASSWORD = "管理员密码"
+USER_USERNAME = "普通用户账号"
+USER_PASSWORD = "普通用户密码"
 ```
+
+CI 中通过 4 个 GitHub Secrets 注入：`ADMIN_USERNAME` / `ADMIN_PASSWORD` / `USER_USERNAME` / `USER_PASSWORD`。
 
 ### 运行
 
@@ -78,9 +82,10 @@ allure generate ./allure-results -o ./allure-report --single-file   # 生成单�
 
 ### 覆盖范围
 
-- **16 个 REST CRUD 接口，40 条用例**
+- **16 个 REST CRUD 接口，45 条用例**
 - 覆盖维度：正常 / 异常参数 / 边界 / 鉴权（无 token）/ 不存在资源 / **纵向越权**
-- 执行结果：**33 通过 / 7 预期失败（xfail）**（均为缺陷证据，用于缺陷回归）
+- 执行结果：**36 通过 / 9 预期失败（xfail）**（均为缺陷证据，用于缺陷回归）
+- 角色覆盖：管理员（后台功能）+ 普通用户（前台功能 + 权限验证）
 - 未纳入自动化（已手工覆盖）：SSE 流式、AI 情绪分析、数据统计、分类树、文件上传
 
 ## 🐛 缺陷清单（摘要）
@@ -96,7 +101,8 @@ allure generate ./allure-results -o ./allure-report --single-file   # 生成单�
 | BUG-007 | 注册缺 email 也可成功 | C |
 | BUG-008 | 查询不存在的会话返回成功 + null | D |
 | BUG-009 | sessionId 与接口期望格式不一致 | D |
-| **BUG-010** | **纵向越权：普通用户可操作后台文章** | **B** |
+| **BUG-010** | **纵向越权：普通用户可创建后台文章** | **B** |
+| **BUG-011** | **日记后台接口越权：普通用户可读/删全部日记** | **B** |
 
 > 完整记录（来源、关联用例、复测方式）见 [缺陷记录](doc/缺陷记录.md)。
 

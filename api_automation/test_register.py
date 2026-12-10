@@ -1,3 +1,4 @@
+# 注册接口自动化测试
 import allure
 import requests
 import time

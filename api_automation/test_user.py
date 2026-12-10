@@ -4,7 +4,7 @@
 import allure
 import pytest
 import requests
-from config import BASE_URL, TEST_USERNAME, TEST_PASSWORD, CODE_SUCCESS
+from config import BASE_URL, USER_USERNAME, USER_PASSWORD, CODE_SUCCESS
 
 
 # ---------- 登录 ----------
@@ -17,7 +17,7 @@ def test_login_success():
     """IF_USER_001 正常登录：code="200"，token 非空"""
     with allure.step("1. 使用正确账号密码请求 /user/login"):
         resp = requests.post(BASE_URL + "/user/login", json={
-            "username": TEST_USERNAME, "password": TEST_PASSWORD
+            "username": USER_USERNAME, "password": USER_PASSWORD
         }, timeout=10)
     with allure.step("2. 断言 HTTP 状态码与业务码"):
         data = resp.json()
@@ -34,10 +34,12 @@ def test_login_success():
 def test_login_wrong_password():
     """IF_USER_002 错误密码：登录失败（code != "200"）"""
     resp = requests.post(BASE_URL + "/user/login", json={
-        "username": TEST_USERNAME, "password": "wrong_password_123"
+        "username": USER_USERNAME, "password": "wrong_password_123"
     }, timeout=10)
     data = resp.json()
+    assert resp.status_code == 200, f"HTTP 状态码异常：{resp.status_code}"
     assert data["code"] != CODE_SUCCESS, f"错误密码居然登录成功：{data}"
+    
 
 
 @allure.feature("用户接口")
@@ -72,9 +74,9 @@ def test_login_not_exist_user():
 @allure.story("登出")
 @allure.title("IF_USER_009 正常登出")
 @allure.severity(allure.severity_level.NORMAL)
-def test_logout_with_token(token):
+def test_logout_with_token(user_token):
     """IF_USER_009 正常登出：带 token，code="200" """
-    resp = requests.post(BASE_URL + "/user/logout", headers={"token": token}, timeout=10)
+    resp = requests.post(BASE_URL + "/user/logout", headers={"token": user_token}, timeout=10)
     data = resp.json()
     assert data["code"] == CODE_SUCCESS, f"登出失败：{data}"
 

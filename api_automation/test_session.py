@@ -1,3 +1,4 @@
+# 心理咨询接口自动化测试用例
 import allure
 import pytest
 import requests
@@ -8,11 +9,11 @@ from config import BASE_URL, CODE_SUCCESS
 @allure.story("会话管理")
 @allure.title("IF_SESSION_001 正常创建会话")
 @allure.severity(allure.severity_level.NORMAL)
-def test_session_start(token):
+def test_session_start(user_token):
     """IF_SESSION_001 正常创建会话"""
     resp = requests.post(
         BASE_URL + "/psychological-chat/session/start",
-        headers={"token": token},
+        headers={"token": user_token},
         json={"initialMessage": "你好"},
         timeout=10,
     )
@@ -39,11 +40,11 @@ def test_session_start_emptyToken():
 @allure.story("会话列表")
 @allure.title("IF_SESSION_003 会话列表查询")
 @allure.severity(allure.severity_level.NORMAL)
-def test_session_page(token):
+def test_session_page(user_token):
     """IF_SESSION_003 获取正常分页消息列表"""
     resp = requests.get(
         BASE_URL + "/psychological-chat/sessions",
-        headers={"token": token},
+        headers={"token": user_token},
         timeout=10,
     )
     assert resp.status_code == 200, f"HTTP状态异常：{resp.status_code}"
@@ -56,11 +57,11 @@ def test_session_page(token):
 @allure.story("会话列表")
 @allure.title("IF_SESSION_004 会话列表分页边界（pageNum=0）")
 @allure.severity(allure.severity_level.MINOR)
-def test_session_smallPage(token):
+def test_session_smallPage(user_token):
     """IF_SESSION_004 正常分页消息列表（0）"""
     resp = requests.get(
         BASE_URL + "/psychological-chat/sessions",
-        headers={"token": token},
+        headers={"token": user_token},
         params={"pageNum": 0, "pageSize": 10},
         timeout=10,
     )
@@ -87,12 +88,12 @@ def test_session_emptyToken():
 @allure.story("会话管理")
 @allure.title("IF_SESSION_006 删除存在的会话")
 @allure.severity(allure.severity_level.NORMAL)
-def test_session_delete(token):
+def test_session_delete(user_token):
     """IF_SESSION_006 删除存在的会话"""
     with allure.step("1. 创建会话，获取 sessionId 并去除 session_ 前缀"):
         resp = requests.post(
             BASE_URL + "/psychological-chat/session/start",
-            headers={"token": token},
+            headers={"token": user_token},
             json={"initialMessage": "你好"},
             timeout=10,
         )
@@ -105,7 +106,7 @@ def test_session_delete(token):
     with allure.step("2. 删除该会话，断言删除成功"):
         resp = requests.delete(
             BASE_URL + f"/psychological-chat/sessions/{session_id}",
-            headers={"token": token},
+            headers={"token": user_token},
             timeout=10,
         )
         assert resp.status_code == 200, f"HTTP状态异常：{resp.status_code}"
@@ -117,11 +118,11 @@ def test_session_delete(token):
 @allure.story("会话管理")
 @allure.title("IF_SESSION_007 删除不存在的会话")
 @allure.severity(allure.severity_level.NORMAL)
-def test_session_delete_emptyID(token):
+def test_session_delete_emptyID(user_token):
     """IF_SESSION_007 删除不存在的会话"""
     resp = requests.delete(
         BASE_URL + "/psychological-chat/sessions/123456",
-        headers={"token": token},
+        headers={"token": user_token},
         timeout=10,
     )
     assert resp.status_code == 200, f"HTTP状态异常：{resp.status_code}"
@@ -133,12 +134,12 @@ def test_session_delete_emptyID(token):
 @allure.story("会话消息")
 @allure.title("IF_SESSION_008 获取会话消息")
 @allure.severity(allure.severity_level.NORMAL)
-def test_session_chat(token):
+def test_session_chat(user_token):
     """IF_SESSION_008 正常获取会话消息"""
     with allure.step("1. 创建会话，获取 sessionId 并去除 session_ 前缀"):
         resp = requests.post(
             BASE_URL + "/psychological-chat/session/start",
-            headers={"token": token},
+            headers={"token": user_token},
             json={"initialMessage": "你好"},
             timeout=10,
         )
@@ -150,7 +151,7 @@ def test_session_chat(token):
     with allure.step("2. 查询该会话消息，断言返回消息列表"):
         resp = requests.get(
             BASE_URL + f"/psychological-chat/sessions/{session_id}/messages",
-            headers={"token": token},
+            headers={"token": user_token},
             timeout=10,
         )
         assert resp.status_code == 200, f"HTTP状态异常：{resp.status_code}"
@@ -164,11 +165,11 @@ def test_session_chat(token):
 @allure.title("IF_SESSION_009 获取不存在的会话消息（BUG-008）")
 @allure.severity(allure.severity_level.NORMAL)
 @allure.description("已知缺陷：查询不存在的会话消息，后端返回 code=200 + data=null，未做友好提示，本用例持续红，用于缺陷回归")
-def test_session_chat_emptyID(token):
+def test_session_chat_emptyID(user_token):
     """IF_SESSION_009 获取不存在的会话消息"""
     resp = requests.get(
         BASE_URL + "/psychological-chat/sessions/123456/messages",
-        headers={"token": token},
+        headers={"token": user_token},
         timeout=10,
     )
     assert resp.status_code == 200, f"HTTP状态异常：{resp.status_code}"
