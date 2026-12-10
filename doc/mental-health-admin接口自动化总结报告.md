@@ -12,7 +12,7 @@
 | 覆盖接口 | 16 个 REST CRUD 接口（5 个特殊接口手工覆盖） |
 | 测试用例总数 | 40 条 |
 | 通过用例数 | 33 条 |
-| 失败用例数 | 7 条（**全部为缺陷证据**） |
+| 预期失败（xfail） | 7 条（**全部为缺陷证据**） |
 | 通过率 | 82.5% |
 | 发现缺陷 | 7 个（均为接口层缺陷） |
 | 报告工具 | Allure（feature/story 分层、severity 级别、step 步骤） |
@@ -86,12 +86,13 @@
 | 2 | Allure 测试报告（单文件，双击可看） | `api_automation/allure-report.html` |
 | 3 | 接口测试用例 | `doc/mental-health-admin接口测试用例.md` |
 | 4 | 本总结报告 | 本文档 |
+| 5 | CI 运行截图 | `doc/evidence/`（api-test_job.png / deploy_job.png / ci-run-result.png） |
 
 ---
 
 ## 7. 后续计划
 
-1. **缺陷回归**：后端修复后，重新跑 `pytest`，7 条 FAIL 转 PASS 即验证修复。
+1. **缺陷回归**：后端修复后，去掉对应用例的 `xfail` 标记重新跑 `pytest`，7 条预期失败转 PASS 即验证修复。
 2. **补充横向越权用例**：准备两个普通用户账号，验证"用户A能否操作用户B的日记/会话/文章"（数据归属校验）。
 3. **参数化优化**：用 `@pytest.mark.parametrize` 把重复用例做数据驱动。
 4. **CI 集成**：接入 Jenkins/GitHub Actions，实现提测自动跑。

@@ -82,22 +82,4 @@
 
 ## 接口测试（本模块）
 
-> **工具**：Postman  
-> **关键约定**（来自源码 `request.js`，务必遵守）：
-> - 认证请求头字段名为 `token`（**非** `Authorization`）
-> - 响应 `code` 为**字符串** `"200"`（成功）/ `"-1"`（失败），**非数字**
-> - 响应结构统一为 `{ code, msg, data }`
-
-**Token 获取方法**：先调 `POST /user/login` 登录成功 → 从响应 `data.token` 取值 → 后续请求在 Header 添加 `token` 字段。
-
-| 用例ID | 方法 + 路径 | 测试点 | 请求说明 | 预期结果 | 实际结果 | 测试结果 |
-|--------|-------------|--------|----------|----------|----------|----------|
-| IF_AUTH_001 | POST /user/login | 正常登录 | 传入正确 username + password | 返回 `code:"200"`，`data.token` 非空 | | |
-| IF_AUTH_002 | POST /user/login | 错误密码 | 正确 username + 错误 password | 返回 `code:"-1"`，msg 提示账号或密码错误 | | |
-| IF_AUTH_003 | POST /user/login | 空参数 | username/password 留空或缺失 | 返回错误码，不返回 500 | | |
-| IF_AUTH_004 | POST /user/logout | 无 token 鉴权 | Header 不携带 `token` 字段 | 被拦截，返回 `code:"-1"` 或 401，不报 500 | | |
-| IF_AUTH_005 | POST /user/add | 缺 email 参数 | 注册时不传 email 字段 | 后端返回校验错误，友好提示，不报 500 | | |
-| IF_AUTH_006 | POST /user/add | 非法邮箱格式 | email 传 "abc"（无 @） | 后端校验邮箱格式并返回错误；若不校验则记缺陷 | | |
-| IF_AUTH_007 | GET /psychological-chat/sessions | 无 token 访问需认证接口 | Header 不携带 `token` 字段 | 返回 `code:"-1"` 或 401，不返回数据 | | |
-
-> **说明**：IF_AUTH_004/005/006/007 是功能测试点不到的"后端独立校验"场景，是本模块接口测试的核心价值所在。
+本模块的接口用例已统一收录到 [mental-health-admin接口测试用例.md](mental-health-admin接口测试用例.md) 的用户接口部分（IF_USER_001~IF_USER_010），本文不再重复维护。

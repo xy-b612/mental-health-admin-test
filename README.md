@@ -4,6 +4,8 @@
 
 📊 **[在线测试报告](https://xy-b612.github.io/mental-health-admin-test/)**
 
+🔁 CI：push / PR 触发，每天 02:17（北京时间）自动巡检；运行证据见 [doc/evidence/](doc/evidence/)。
+
 > 针对 mental-health-admin（Vue 3 心理健康平台）的完整测试产出物，包含**手工功能测试** + **接口自动化测试**（pytest + requests）。
 
 ## 📁 目录结构
@@ -21,7 +23,9 @@
 │   ├── mental-health-admin接口测试用例.md
 │   ├── mental-health-admin接口自动化总结报告.md
 │   ├── 功能测试用例.xlsx
-│   └── 接口测试用例.xlsx
+│   ├── 接口测试用例.xlsx
+│   ├── 缺陷记录.md
+│   └── evidence/            # CI 运行截图
 ├── api_automation/          # 接口自动化脚本
 │   ├── config.py            # 配置（接口地址 + 测试账号）
 │   ├── conftest.py          # 登录拿 token 的 fixture
@@ -31,12 +35,12 @@
 │   ├── test_article.py      # 知识文章接口
 │   ├── test_session.py      # 心理咨询接口
 │   └── allure-report.html   # Allure 可视化测试报告（单文件，双击打开）
-└── image/                   # 测试截图
+└── image/                   # 精选测试截图（25 张）
 ```
 
 ## 🧪 功能测试（手工）
 
-| 模块 | 用例数 | 通过 | 缺陷 |
+| 模块 | 用例数 | 通过 | 未通过 |
 |------|--------|------|------|
 | 登录认证与权限隔离 | 11 | 10 | 1 |
 | AI 心理咨询（SSE 流式） | 16 | 13 | 3 |
@@ -76,7 +80,7 @@ allure generate ./allure-results -o ./allure-report --single-file   # 生成单�
 
 - **16 个 REST CRUD 接口，40 条用例**
 - 覆盖维度：正常 / 异常参数 / 边界 / 鉴权（无 token）/ 不存在资源 / **纵向越权**
-- 执行结果：**33 通过 / 7 失败**（7 条失败均为缺陷证据，用于缺陷回归）
+- 执行结果：**33 通过 / 7 预期失败（xfail）**（均为缺陷证据，用于缺陷回归）
 - 未纳入自动化（已手工覆盖）：SSE 流式、AI 情绪分析、数据统计、分类树、文件上传
 
 ## 🐛 缺陷清单（摘要）
@@ -85,12 +89,16 @@ allure generate ./allure-results -o ./allure-report --single-file   # 生成单�
 |----|------|------|
 | BUG-001 | 注册邮箱格式未校验 | C |
 | BUG-002 | 断网/超时暴露底层错误，无友好提示 | C |
+| BUG-003 | 超长输入无字数提示 | D |
 | BUG-004 | 情绪日记核心字段无必填校验 | C |
 | BUG-005 | 知识文章必填校验前端未生效 | C |
 | BUG-006 | 登出接口无 token 鉴权 | C |
-| BUG-007~009 | 缺 email、查不存在会话、sessionId 格式不一致 | C/D |
+| BUG-007 | 注册缺 email 也可成功 | C |
+| BUG-008 | 查询不存在的会话返回成功 + null | D |
+| BUG-009 | sessionId 与接口期望格式不一致 | D |
+| **BUG-010** | **纵向越权：普通用户可操作后台文章** | **B** |
 
-> 详细缺陷分析见 `doc/` 下的总结报告。
+> 完整记录（来源、关联用例、复测方式）见 [缺陷记录](doc/缺陷记录.md)。
 
 ## 🛠 技术栈
 
